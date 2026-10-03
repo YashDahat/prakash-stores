@@ -11,6 +11,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_started
+      mail:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
       interval: 30s
@@ -24,6 +26,14 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 10s
       retries: 5
+    restart: unless-stopped
+  mail:
+    # Dev SMTP sink with a web inbox UI. Captures all outgoing mail (nothing leaves the machine).
+    # SMTP on 1025, inbox UI on http://localhost:8025. Swap SMTP_* for a real relay to send for real.
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
     restart: unless-stopped
   minio:
     image: minio/minio:latest

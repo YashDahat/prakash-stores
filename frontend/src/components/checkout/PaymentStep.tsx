@@ -71,6 +71,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({ shippingDetails, onPaymentSuc
       const orderItems: OrderItemRequest[] = cartItems.map((item) => ({
         productId: item.id as number,
         quantity: item.quantity,
+        size: item.variantKey,
       }));
 
       const orderRequest: CreateOrderRequest = {

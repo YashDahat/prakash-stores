@@ -70,6 +70,9 @@ export default function EventsPage() {
                   </CardHeader>
                   <CardContent className="p-0">
                     <CardTitle className="text-xl font-semibold mb-2 text-[#212121]">{event.name}</CardTitle>
+                    {event.description && (
+                      <p className="text-gray-600 mb-3 whitespace-pre-line">{event.description}</p>
+                    )}
                     <p className="text-gray-700 mb-1">
                       <span className="font-medium">Date:</span> {formatDate(event.date)}
                     </p>

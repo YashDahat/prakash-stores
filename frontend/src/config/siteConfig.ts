@@ -16,6 +16,7 @@ export const siteConfig: SiteConfig = {
       { label: "Order History", href: "/order-history" },
       { label: "Products", href: "/products" },
       { label: "Profile", href: "/profile" },
+      { label: "Support", href: "/support" },
       { label: "Contact", href: "/contact" },
     ],
     showAuth: true,

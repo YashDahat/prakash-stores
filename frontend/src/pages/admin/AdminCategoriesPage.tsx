@@ -51,16 +51,16 @@ const AdminCategoriesPage = (): React.JSX.Element => {
     }
   };
 
-  const handleSubmitForm = async (data: { name: string }) => {
+  const handleSubmitForm = async (data: { name: string; sizes: string[] }) => {
     try {
       if (categoryToEdit) {
         await updateCategoryMutation.mutateAsync({
           id: categoryToEdit.id,
-          request: { ...categoryToEdit, name: data.name },
+          request: { ...categoryToEdit, name: data.name, sizes: data.sizes },
         });
         toast.success('Category updated successfully!');
       } else {
-        await createCategoryMutation.mutateAsync({ name: data.name } as ProductCategory);
+        await createCategoryMutation.mutateAsync({ name: data.name, sizes: data.sizes } as ProductCategory);
         toast.success('Category created successfully!');
       }
       setIsFormOpen(false);

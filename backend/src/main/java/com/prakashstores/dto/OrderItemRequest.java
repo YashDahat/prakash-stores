@@ -16,4 +16,6 @@ import lombok.AllArgsConstructor;
 public class OrderItemRequest {
     private Long productId;
     private Integer quantity;
+    // Selected size (e.g. "M"). Null/blank for unsized products.
+    private String size;
 }

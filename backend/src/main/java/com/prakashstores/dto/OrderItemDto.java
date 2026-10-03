@@ -17,4 +17,6 @@ public class OrderItemDto {
     private String productName;
     private Integer quantity;
     private BigDecimal priceAtPurchase;
+    // Purchased size (e.g. "M"). Null for unsized products.
+    private String size;
 }

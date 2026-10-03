@@ -31,12 +31,15 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final PaymentService paymentService;
     private final ProductService productService;
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, PaymentService paymentService, ProductService productService) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository, PaymentService paymentService, ProductService productService,
+                        org.springframework.context.ApplicationEventPublisher eventPublisher) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.paymentService = paymentService;
         this.productService = productService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -57,7 +60,21 @@ public class OrderService {
             Product product = productRepository.findById(itemRequest.getProductId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + itemRequest.getProductId()));
 
-            if (product.getStock() < itemRequest.getQuantity()) {
+            String size = itemRequest.getSize();
+            boolean sized = size != null && !size.isBlank();
+
+            // Validate against per-size stock when a size is given, otherwise the aggregate stock.
+            if (sized) {
+                Integer available = product.getSizeStock().get(size);
+                if (available == null) {
+                    throw new IllegalArgumentException(
+                            "Size " + size + " is not available for product: " + product.getName());
+                }
+                if (available < itemRequest.getQuantity()) {
+                    throw new IllegalArgumentException(
+                            "Insufficient stock for product: " + product.getName() + " (size " + size + ")");
+                }
+            } else if (product.getStock() < itemRequest.getQuantity()) {
                 throw new IllegalArgumentException("Insufficient stock for product: " + product.getName());
             }
 
@@ -65,6 +82,7 @@ public class OrderService {
             orderItem.setProduct(product);
             orderItem.setQuantity(itemRequest.getQuantity());
             orderItem.setPriceAtPurchase(product.getPrice());
+            orderItem.setSize(sized ? size : null);
             orderItem.setOrder(order);
             order.getOrderItems().add(orderItem);
 
@@ -83,12 +101,20 @@ public class OrderService {
         }
 
         for (var item : order.getOrderItems()) {
-            productService.updateProductStock(item.getProduct().getId(), -item.getQuantity());
+            if (item.getSize() != null && !item.getSize().isBlank()) {
+                productService.adjustSizeStock(item.getProduct().getId(), item.getSize(), -item.getQuantity());
+            } else {
+                productService.updateProductStock(item.getProduct().getId(), -item.getQuantity());
+            }
         }
 
         orderRepository.save(order); // Save again with paymentId and updated stock
 
-        return mapToOrderDto(order);
+        OrderDto dto = mapToOrderDto(order);
+        // Email the customer a confirmation — sent async AFTER this transaction commits, so a mail
+        // failure never rolls back or blocks the order.
+        eventPublisher.publishEvent(new com.prakashstores.event.OrderPlacedEvent(dto));
+        return dto;
     }
 
     public List<OrderDto> getOrdersByUserId(Integer userId) {
@@ -141,9 +167,13 @@ public class OrderService {
             throw new IllegalStateException("Order cannot be cancelled once it is " + status + ".");
         }
 
-        // Return the reserved stock (reverses the decrement done at order creation).
+        // Return the reserved stock (reverses the decrement done at order creation) to the same bucket.
         for (OrderItem item : order.getOrderItems()) {
-            productService.updateProductStock(item.getProduct().getId(), item.getQuantity());
+            if (item.getSize() != null && !item.getSize().isBlank()) {
+                productService.adjustSizeStock(item.getProduct().getId(), item.getSize(), item.getQuantity());
+            } else {
+                productService.updateProductStock(item.getProduct().getId(), item.getQuantity());
+            }
         }
 
         order.setOrderStatus(OrderStatus.CANCELLED);
@@ -186,6 +216,7 @@ public class OrderService {
                 .productName(orderItem.getProduct().getName())
                 .quantity(orderItem.getQuantity())
                 .priceAtPurchase(orderItem.getPriceAtPurchase())
+                .size(orderItem.getSize())
                 .build();
     }
 }

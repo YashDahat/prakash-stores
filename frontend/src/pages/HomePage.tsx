@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import EventsBanner from '@/components/home/EventsBanner';
 import HeroSection from '@/components/home/HeroSection';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 import CategoryGrid from '@/components/home/CategoryGrid';
@@ -8,6 +9,7 @@ import { ROUTES } from '@/routes';
 const HomePage = (): React.JSX.Element => {
   return (
     <div className="flex flex-col min-h-screen">
+      <EventsBanner />
       <HeroSection
         title="Discover Your Style at Prakash Stores"
         subtitle="Quality Apparel for the Whole Family"

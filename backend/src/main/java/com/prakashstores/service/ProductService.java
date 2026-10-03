@@ -13,11 +13,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -111,6 +113,37 @@ public class ProductService {
         product.setStock(newStock);
         Product updatedProduct = productRepository.save(product);
         return convertToDto(updatedProduct);
+    }
+
+    /** Sum of per-size stock (null-safe). This is the single source of truth for a sized product's total. */
+    private static int totalOf(Map<String, Integer> sizeStock) {
+        if (sizeStock == null) return 0;
+        return sizeStock.values().stream().mapToInt(v -> v == null ? 0 : v).sum();
+    }
+
+    /**
+     * Adjust the stock of ONE size of a sized product by {@code delta} and keep the aggregate
+     * {@code stock} (= sum of all sizes) in sync. Used by the order flow to decrement/restore a specific
+     * size. Throws if the size isn't configured on the product or the result would go negative.
+     */
+    @Transactional
+    public ProductDto adjustSizeStock(Long productId, String size, int delta) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + productId));
+        Map<String, Integer> map = product.getSizeStock();
+        Integer current = map.get(size);
+        if (current == null) {
+            throw new IllegalArgumentException(
+                    "Size '" + size + "' is not available for product: " + product.getName());
+        }
+        int updated = current + delta;
+        if (updated < 0) {
+            throw new IllegalArgumentException(
+                    "Insufficient stock for product: " + product.getName() + " (size " + size + ")");
+        }
+        map.put(size, updated);
+        product.setStock(totalOf(map));
+        return convertToDto(productRepository.save(product));
     }
 
     public List<ProductCategory> getAllCategories() {
@@ -225,7 +258,9 @@ public class ProductService {
                 .description(product.getDescription())
                 .price(product.getPrice())
                 .imageUrl(product.getImageUrl())
+                .images(new ArrayList<>(product.getImages()))
                 .stock(product.getStock())
+                .sizeStock(new HashMap<>(product.getSizeStock()))
                 .brandId(product.getBrand() != null ? product.getBrand().getId() : null)
                 .brandName(product.getBrand() != null ? product.getBrand().getName() : null)
                 .categoryId(product.getProductCategory() != null ? product.getProductCategory().getId() : null)
@@ -238,7 +273,27 @@ public class ProductService {
         product.setDescription(productDto.getDescription());
         product.setPrice(productDto.getPrice());
         product.setImageUrl(productDto.getImageUrl());
-        product.setStock(productDto.getStock());
+
+        // Additional gallery images — mutate the managed collection in place (clear + addAll) to avoid
+        // @ElementCollection merge/orphan issues on update.
+        product.getImages().clear();
+        if (productDto.getImages() != null) {
+            productDto.getImages().stream()
+                    .filter(u -> u != null && !u.isBlank())
+                    .forEach(u -> product.getImages().add(u));
+        }
+
+        // Per-size stock: when provided, the aggregate `stock` is the SUM of the sizes (single source of
+        // truth). Mutate the managed collection in place (clear + putAll) to avoid @ElementCollection
+        // merge/orphan issues on update. Empty ⇒ unsized product, keep the single stock value.
+        Map<String, Integer> sizeStock = productDto.getSizeStock();
+        product.getSizeStock().clear();
+        if (sizeStock != null && !sizeStock.isEmpty()) {
+            sizeStock.forEach((size, qty) -> product.getSizeStock().put(size, qty == null ? 0 : qty));
+            product.setStock(totalOf(product.getSizeStock()));
+        } else {
+            product.setStock(productDto.getStock());
+        }
 
         if (productDto.getBrandId() != null) {
             Brand brand = brandRepository.findById(productDto.getBrandId())

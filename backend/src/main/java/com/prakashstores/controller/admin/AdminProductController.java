@@ -100,6 +100,9 @@ public class AdminProductController {
         return productCategoryRepository.findById(id)
                 .map(existingCategory -> {
                     existingCategory.setName(category.getName());
+                    // Persist the configured sizes too — otherwise size edits silently no-op.
+                    existingCategory.setSizes(category.getSizes() == null
+                            ? new java.util.ArrayList<>() : category.getSizes());
                     return productCategoryRepository.save(existingCategory);
                 })
                 .orElseThrow(() -> new ResourceNotFoundException("Product category not found with id: " + id));

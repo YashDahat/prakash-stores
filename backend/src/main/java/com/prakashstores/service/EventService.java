@@ -20,16 +20,22 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final SpreadsheetParser spreadsheetParser;
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
-    public EventService(EventRepository eventRepository, SpreadsheetParser spreadsheetParser) {
+    public EventService(EventRepository eventRepository, SpreadsheetParser spreadsheetParser,
+                        org.springframework.context.ApplicationEventPublisher eventPublisher) {
         this.eventRepository = eventRepository;
         this.spreadsheetParser = spreadsheetParser;
+        this.eventPublisher = eventPublisher;
     }
 
     public EventDto createEvent(EventDto eventDto) {
         Event event = convertToEntity(eventDto);
         Event savedEvent = eventRepository.save(event);
-        return convertToDto(savedEvent);
+        EventDto dto = convertToDto(savedEvent);
+        // Announce the new event to all registered users (async, non-blocking).
+        eventPublisher.publishEvent(new com.prakashstores.event.EventCreatedEvent(dto));
+        return dto;
     }
 
     public EventDto getEventById(Long id) {

@@ -36,6 +36,8 @@ export default function AdminLayout() {
           <NavLink to="/admin/orders" className={linkClass} data-testid="admin-nav-orders">Orders</NavLink>
           <NavLink to="/admin/events" className={linkClass} data-testid="admin-nav-events">Events</NavLink>
           <NavLink to="/admin/reviews" className={linkClass} data-testid="admin-nav-reviews">Reviews</NavLink>
+          <NavLink to="/admin/support" className={linkClass} data-testid="admin-nav-support">Support</NavLink>
+          <NavLink to="/admin/users" className={linkClass} data-testid="admin-nav-users">Users</NavLink>
           <NavLink to="/admin/media" className={linkClass} data-testid="admin-nav-media">Media library</NavLink>
         </aside>
         <main className="min-w-0 flex-1">

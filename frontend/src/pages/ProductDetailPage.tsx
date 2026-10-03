@@ -4,6 +4,7 @@ import { useProductById } from '@/hooks/productHooks';
 import { useReviewsByProductId } from '@/hooks/reviewHooks';
 import ProductImageGallery from '@/components/products/ProductImageGallery';
 import ProductInfo from '@/components/products/ProductInfo';
+import ProductRecommendations from '@/components/products/ProductRecommendations';
 import ProductReviews from '@/components/reviews/ProductReviews';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
@@ -49,7 +50,9 @@ export default function ProductDetailPage(): React.JSX.Element {
     console.error("Error loading reviews:", isErrorReviews);
   }
 
-  const imageUrls = product.imageUrl ? [product.imageUrl] : []; // Assuming product.imageUrl is the primary image
+  // Gallery = primary image first, then the additional multi-angle images, de-duplicated and non-empty.
+  const imageUrls = [product.imageUrl, ...(product.images ?? [])]
+    .filter((url, i, arr) => url && arr.indexOf(url) === i);
 
   return (
     <section className="py-16 px-4 bg-[#F5F5F5]">
@@ -58,6 +61,8 @@ export default function ProductDetailPage(): React.JSX.Element {
           <ProductImageGallery imageUrls={imageUrls} />
           <ProductInfo product={product} />
         </div>
+        <Separator className="my-8" />
+        <ProductRecommendations product={product} />
         <Separator className="my-8" />
         <ProductReviews productId={product.id} />
       </div>

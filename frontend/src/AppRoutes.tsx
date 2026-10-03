@@ -28,6 +28,9 @@ import AdminProductsPage from './pages/admin/AdminProductsPage';
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminBrandsPage from './pages/admin/AdminBrandsPage';
 import AdminReviewsPage from './pages/admin/AdminReviewsPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminSupportPage from './pages/admin/AdminSupportPage';
+import SupportPage from './pages/SupportPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CartPage from './pages/CartPage';
 import GalleryPage from './pages/GalleryPage';
@@ -44,6 +47,8 @@ export default function AppRoutes() {
         <Route path="/admin/categories" element={<AdminCategoriesPage />} />
         <Route path="/admin/brands" element={<AdminBrandsPage />} />
         <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/support" element={<AdminSupportPage />} />
         <Route path="/admin/media" element={<AdminMediaPage />} />
       </Route>
       <Route element={<SiteLayout config={siteConfig}><Outlet /></SiteLayout>}>
@@ -63,6 +68,7 @@ export default function AppRoutes() {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route element={<RequireAuth><Outlet /></RequireAuth>}>
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/support" element={<SupportPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

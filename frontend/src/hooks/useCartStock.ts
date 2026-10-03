@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useCart } from '@/cart/CartContext';
 import type { CartItem } from '@/cart/types';
+import type { ProductDto } from '@/types/product';
 import { useProducts } from '@/hooks/productHooks';
 
 /** Per-line stock verdict for the current cart, computed against live catalogue stock. */
@@ -33,16 +34,24 @@ export function useCartStock(): CartStock {
   const { cartItems } = useCart();
   const { data: products, isLoading } = useProducts();
 
-  const stockById = useMemo(() => {
-    const map = new Map<number, number>();
-    (products ?? []).forEach((p) => map.set(p.id, p.stock));
+  const productById = useMemo(() => {
+    const map = new Map<number, ProductDto>();
+    (products ?? []).forEach((p) => map.set(p.id, p));
     return map;
   }, [products]);
 
   const lines = useMemo<CartLineStock[]>(
     () =>
       cartItems.map((item) => {
-        const stock = stockById.get(Number(item.id)) ?? null;
+        const product = productById.get(Number(item.id));
+        // A line with a size (variantKey) is validated against that size's stock; otherwise the
+        // aggregate product stock. null = product not loaded yet.
+        let stock: number | null = null;
+        if (product) {
+          stock = item.variantKey && product.sizeStock && item.variantKey in product.sizeStock
+            ? product.sizeStock[item.variantKey]
+            : product.stock;
+        }
         let status: CartLineStockStatus = 'ok';
         if (stock !== null) {
           if (stock <= 0) status = 'out';
@@ -57,7 +66,7 @@ export function useCartStock(): CartStock {
           status,
         };
       }),
-    [cartItems, stockById],
+    [cartItems, productById],
   );
 
   return {

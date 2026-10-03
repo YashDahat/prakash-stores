@@ -26,6 +26,10 @@ public class OrderItem {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal priceAtPurchase;
 
+    // The purchased size (e.g. "M"). Null for unsized products.
+    @Column(name = "size")
+    private String size;
+
     public OrderItem() {
     }
 
@@ -67,5 +71,13 @@ public class OrderItem {
 
     public void setPriceAtPurchase(BigDecimal priceAtPurchase) {
         this.priceAtPurchase = priceAtPurchase;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
     }
 }

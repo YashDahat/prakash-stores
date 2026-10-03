@@ -2,6 +2,10 @@ package com.prakashstores.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import com.prakashstores.model.Brand;
 import com.prakashstores.model.ProductCategory;
 
@@ -14,7 +18,25 @@ public class Product {
     private String description;
     private BigDecimal price;
     private String imageUrl;
+    // Aggregate/total stock. For sized products this is kept as the SUM of sizeStock so all existing
+    // listing/filter/sort/out-of-stock(stock<=0) logic keeps working unchanged.
     private Integer stock;
+
+    // Per-size stock: size label -> units. Empty ⇒ unsized product (single `stock`). The available size
+    // labels come from the product's category (ProductCategory.sizes).
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_size_stock", joinColumns = @JoinColumn(name = "product_id"))
+    @MapKeyColumn(name = "size")
+    @Column(name = "stock")
+    private Map<String, Integer> sizeStock = new HashMap<>();
+
+    // Additional gallery images (multi-angle views), ordered. `imageUrl` stays the primary/thumbnail
+    // shown in listings/cart; these are the extra angles shown on the product detail gallery.
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
+    @OrderColumn(name = "image_order")
+    @Column(name = "image_url", length = 1024)
+    private List<String> images = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "brand_id")
@@ -73,6 +95,22 @@ public class Product {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Map<String, Integer> getSizeStock() {
+        return sizeStock;
+    }
+
+    public void setSizeStock(Map<String, Integer> sizeStock) {
+        this.sizeStock = (sizeStock == null) ? new HashMap<>() : sizeStock;
+    }
+
+    public List<String> getImages() {
+        return images;
+    }
+
+    public void setImages(List<String> images) {
+        this.images = (images == null) ? new ArrayList<>() : images;
     }
 
     public Brand getBrand() {

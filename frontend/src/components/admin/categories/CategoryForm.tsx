@@ -20,15 +20,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { SizesInput } from '@/components/admin/categories/SizesInput';
 import type { ProductCategory } from '@/types/product';
 
 const categoryFormSchema = z.object({
   name: z.string().min(1, 'Category name is required'),
+  sizes: z.array(z.string().min(1)),
 });
 
 interface CategoryFormProps {
   initialData: ProductCategory | null;
-  onSubmit: (data: { name: string }) => void;
+  onSubmit: (data: { name: string; sizes: string[] }) => void;
   onCancel: () => void;
 }
 
@@ -41,11 +43,12 @@ export function CategoryForm({
     resolver: zodResolver(categoryFormSchema),
     defaultValues: {
       name: initialData?.name ?? '',
+      sizes: initialData?.sizes ?? [],
     },
   });
 
   const handleSubmit = (values: z.infer<typeof categoryFormSchema>): void => {
-    onSubmit({ name: values.name });
+    onSubmit({ name: values.name, sizes: values.sizes });
   };
 
   return (
@@ -64,6 +67,19 @@ export function CategoryForm({
                   <FormLabel>Category Name</FormLabel>
                   <FormControl>
                     <Input placeholder="Category name" {...field} data-testid="category-name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="sizes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sizes (optional)</FormLabel>
+                  <FormControl>
+                    <SizesInput value={field.value} onChange={field.onChange} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

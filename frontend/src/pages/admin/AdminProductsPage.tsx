@@ -6,7 +6,6 @@ import { ProductForm } from '@/components/admin/products/ProductForm';
 import { DeleteProductDialog } from '@/components/admin/products/DeleteProductDialog';
 import {
   useAdminGetAllProducts,
-  useAdminGetProductById,
   useCreateProduct,
   useUpdateProduct,
   useDeleteProduct,
@@ -22,7 +21,10 @@ import { useBulkUploadProducts } from '@/hooks/bulkUploadHooks';
 const AdminProductsPage = (): React.JSX.Element => {
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
-  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  // Hold the full product being edited (null = creating). The list already returns complete
+  // ProductDtos, so we pass the row object straight to the form — no async fetch, so the edit form
+  // is populated on its very first render (avoids the "empty dialog until re-render" bug).
+  const [editingProduct, setEditingProduct] = useState<ProductDto | null>(null);
   const [productToDelete, setProductToDelete] = useState<ProductDto | null>(null);
   const [page, setPage] = useState<number>(0);
   const [sort, setSort] = useState<string>('id,asc');
@@ -30,7 +32,6 @@ const AdminProductsPage = (): React.JSX.Element => {
   const { data: products, isLoading: isLoadingProducts, isError: isErrorProducts } = useAdminGetAllProducts();
   const { data: brands, isLoading: isLoadingBrands } = useAdminGetAllBrands();
   const { data: categories, isLoading: isLoadingCategories } = useAdminGetAllCategories();
-  const { data: productToEdit, isLoading: isLoadingProductToEdit } = useAdminGetProductById(selectedProductId!);
 
   const createProductMutation = useCreateProduct();
   const updateProductMutation = useUpdateProduct();
@@ -38,12 +39,12 @@ const AdminProductsPage = (): React.JSX.Element => {
   const bulkUploadProductsMutation = useBulkUploadProducts();
 
   const handleCreateProduct = () => {
-    setSelectedProductId(null);
+    setEditingProduct(null);
     setIsFormOpen(true);
   };
 
   const handleEditProduct = (product: ProductDto) => {
-    setSelectedProductId(product.id);
+    setEditingProduct(product);
     setIsFormOpen(true);
   };
 
@@ -65,15 +66,15 @@ const AdminProductsPage = (): React.JSX.Element => {
 
   const handleSubmitForm = async (data: Omit<ProductDto, 'id' | 'brandName' | 'categoryName'>) => {
     try {
-      if (selectedProductId) {
-        await updateProductMutation.mutateAsync({ id: selectedProductId, request: data as ProductDto });
+      if (editingProduct) {
+        await updateProductMutation.mutateAsync({ id: editingProduct.id, request: data as ProductDto });
         toast.success('Product updated successfully!');
       } else {
         await createProductMutation.mutateAsync(data as ProductDto);
         toast.success('Product created successfully!');
       }
       setIsFormOpen(false);
-      setSelectedProductId(null);
+      setEditingProduct(null);
     } catch (error) {
       toast.error(`Failed to save product: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -127,13 +128,14 @@ const AdminProductsPage = (): React.JSX.Element => {
 
       {isFormOpen && (
         <ProductForm
-          initialData={selectedProductId ? productToEdit || null : null}
+          key={editingProduct?.id ?? 'new'}
+          initialData={editingProduct}
           brands={brandsData}
           categories={categoriesData}
           onSubmit={handleSubmitForm}
           onCancel={() => {
             setIsFormOpen(false);
-            setSelectedProductId(null);
+            setEditingProduct(null);
           }}
         />
       )}

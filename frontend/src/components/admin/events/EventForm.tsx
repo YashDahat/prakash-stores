@@ -33,7 +33,10 @@ const eventFormSchema = z.object({
   date: z.string().min(1, 'Date is required'),
   time: z.string().min(1, 'Time is required'),
   location: z.string().min(1, 'Location is required'),
-  imageUrl: z.string().url('Must be a valid URL').min(1, 'Image URL is required'),
+  // Accept any non-empty image reference. Uploaded/library images are served as RELATIVE URLs
+  // (e.g. "/api/v1/media/…"), so requiring an absolute URL here would reject the images the
+  // ImagePicker produces.
+  imageUrl: z.string().min(1, 'Image is required'),
 });
 
 export function EventForm({ initialData, onSubmit, onCancel }: EventFormProps): React.JSX.Element {

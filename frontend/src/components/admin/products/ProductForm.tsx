@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -28,6 +29,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ImagePicker } from '@/components/admin/ImagePicker';
+import { MultiImagePicker } from '@/components/admin/MultiImagePicker';
+import { SizeStockTable } from '@/components/admin/products/SizeStockTable';
 import type { ProductCategory, ProductDto } from '@/types/product';
 import type { Brand } from '@/types/brand';
 
@@ -35,8 +38,15 @@ const productFormSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   description: z.string().min(1, 'Description is required'),
   price: z.coerce.number().min(0.01, 'Price must be positive'),
-  imageUrl: z.string().url('Invalid URL').min(1, 'Image URL is required'),
+  // Accept any non-empty image reference. Uploaded/library images are served as RELATIVE URLs
+  // (e.g. "/api/v1/media/…" or "/product-images/…"), so requiring an absolute URL here would reject
+  // the very images the ImagePicker produces.
+  imageUrl: z.string().min(1, 'Image is required'),
+  // Additional gallery images (multi-angle). Optional.
+  images: z.array(z.string()),
   stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
+  // Per-size stock; only used when the selected category defines sizes.
+  sizeStock: z.record(z.number().int().min(0)),
   brandId: z.coerce.number().min(1, 'Brand is required'),
   categoryId: z.coerce.number().min(1, 'Category is required'),
 });
@@ -63,19 +73,47 @@ export function ProductForm({
       description: initialData?.description ?? '',
       price: initialData?.price ?? 0,
       imageUrl: initialData?.imageUrl ?? '',
+      images: initialData?.images ?? [],
       stock: initialData?.stock ?? 0,
+      sizeStock: initialData?.sizeStock ?? {},
       brandId: initialData?.brandId ?? undefined,
       categoryId: initialData?.categoryId ?? undefined,
     },
   });
 
+  // Sizes come from the selected category. When it has sizes, the product is "sized": show a per-size
+  // stock table instead of the single stock field, and derive total stock from the per-size values.
+  const categoryId = form.watch('categoryId');
+  const selectedCategory = categories.find((c) => c.id === Number(categoryId));
+  const categorySizes = selectedCategory?.sizes ?? [];
+  const sized = categorySizes.length > 0;
+
+  // Keep the sizeStock map's keys in sync with the selected category's sizes (seed new sizes to 0,
+  // preserve overlapping values, drop sizes that no longer apply).
+  useEffect(() => {
+    if (categorySizes.length === 0) return;
+    const current = form.getValues('sizeStock') ?? {};
+    const next: Record<string, number> = {};
+    for (const s of categorySizes) next[s] = Number(current[s]) || 0;
+    form.setValue('sizeStock', next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryId, categorySizes.join('|')]);
+
   const handleSubmit = (values: z.infer<typeof productFormSchema>): void => {
+    const sizeStock = sized
+      ? Object.fromEntries(categorySizes.map((s) => [s, Number(values.sizeStock?.[s]) || 0]))
+      : {};
+    const stock = sized
+      ? Object.values(sizeStock).reduce((a, b) => a + b, 0)
+      : values.stock;
     onSubmit({
       name: values.name,
       description: values.description,
       price: values.price,
       imageUrl: values.imageUrl,
-      stock: values.stock,
+      images: values.images,
+      stock,
+      sizeStock,
       brandId: values.brandId,
       categoryId: values.categoryId,
     });
@@ -133,7 +171,7 @@ export function ProductForm({
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Product Image</FormLabel>
+              <FormLabel>Main Image</FormLabel>
               <FormControl>
                 <ImagePicker value={field.value} onChange={field.onChange} testId="product-image-url" />
               </FormControl>
@@ -143,17 +181,50 @@ export function ProductForm({
         />
         <FormField
           control={form.control}
-          name="stock"
+          name="images"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Stock</FormLabel>
+              <FormLabel>Additional Images (multi-angle, optional)</FormLabel>
               <FormControl>
-                <Input type="number" placeholder="0" {...field} data-testid="product-stock" />
+                <MultiImagePicker value={field.value} onChange={field.onChange} testId="product-images" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        {sized ? (
+          <FormField
+            control={form.control}
+            name="sizeStock"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Stock by size</FormLabel>
+                <FormControl>
+                  <SizeStockTable
+                    sizes={categorySizes}
+                    value={field.value ?? {}}
+                    onChange={field.onChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : (
+          <FormField
+            control={form.control}
+            name="stock"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Stock</FormLabel>
+                <FormControl>
+                  <Input type="number" placeholder="0" {...field} data-testid="product-stock" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name="brandId"

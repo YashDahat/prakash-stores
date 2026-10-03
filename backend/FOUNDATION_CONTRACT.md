@@ -30,6 +30,10 @@ class UserService {
 // Signup is already provided by the /register endpoint below (creates USER + auto-login) — use it,
 // don't build your own. For any other lookup, inject UserRepository directly; do not add methods to UserService.
 
+// Admin-only, read-only user list (business surface on top of the fenced spine; reuses UserRepository,
+// never exposes the password). GET /api/v1/admin/users -> List<UserDto>.
+class UserDto { Integer id; String firstName; String lastName; String email; String phone; Role role; }
+
 // Signup DTO (fenced). email + phone are both required and unique.
 class RegisterRequest { String firstName; String lastName; String email; String phone; String password; }
 

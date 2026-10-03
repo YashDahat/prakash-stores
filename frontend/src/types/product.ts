@@ -7,7 +7,12 @@ export interface ProductDto {
   description: string;
   price: number;
   imageUrl: string;
+  /** Additional gallery images (multi-angle), ordered. Primary image stays in imageUrl. */
+  images?: string[];
+  /** Aggregate/total stock. For sized products = sum of sizeStock (maintained server-side). */
   stock: number;
+  /** Per-size stock (size label -> units). Empty/undefined ⇒ unsized product. */
+  sizeStock?: Record<string, number>;
   brandId: number;
   brandName: string;
   categoryId: number;
@@ -17,5 +22,7 @@ export interface ProductDto {
 export interface ProductCategory {
   id: number;
   name: string;
+  /** Standard sizes for this category, ordered. Empty/undefined ⇒ unsized category. */
+  sizes?: string[];
 }
 

@@ -42,6 +42,11 @@ export default function CartPage() {
                     <li key={`${item.id}:${item.variantKey ?? ''}`} className="flex items-center justify-between py-3">
                       <div>
                         <p className="font-medium">{item.name}</p>
+                        {item.variantKey && (
+                          <p className="text-sm text-muted-foreground" data-testid="cart-line-size">
+                            Size: {String(item.metadata?.size ?? item.variantKey)}
+                          </p>
+                        )}
                         <p className="text-sm text-muted-foreground">₹{item.unitPrice} × {item.quantity}</p>
                         {status === 'out' && (
                           <p className="text-sm font-semibold text-red-600" data-testid="cart-line-out">

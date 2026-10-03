@@ -39,10 +39,14 @@ export interface OrderItemDto {
   productName: string;
   quantity: number;
   priceAtPurchase: number;
+  /** Purchased size (e.g. "M"). Undefined for unsized products. */
+  size?: string;
 }
 
 export interface OrderItemRequest {
   productId: number;
   quantity: number;
+  /** Selected size (e.g. "M"). Omit for unsized products. */
+  size?: string;
 }
 
