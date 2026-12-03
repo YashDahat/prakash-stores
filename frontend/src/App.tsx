@@ -52,6 +52,18 @@ import RequireAuth from '@/components/RequireAuth'
 import RequireAdmin from '@/components/RequireAdmin'
 import RequireBoardAccess from '@/components/RequireBoardAccess'
 import AdminLayout from '@/components/AdminLayout'
+import ShopPage from '@/pages/ShopPage'
+import ShopProductPage from '@/pages/ShopProductPage'
+import ProductRedirectPage from '@/pages/ProductRedirectPage'
+import ClickCollectPage from '@/pages/ClickCollectPage'
+import CollectTrackerPage from '@/pages/CollectTrackerPage'
+import VisitPage from '@/pages/VisitPage'
+import VisitTrackerPage from '@/pages/VisitTrackerPage'
+import { StoryPage, SizeGuidePage, StoresPage, NearPage, WaysToEarnPage, SuggestPage } from '@/pages/InfoPages'
+import { MyHubPage, FamilySizesPage } from '@/pages/MyPages'
+import {
+  AdminShopDetailsPage, AdminPickupPage, AdminStockCountPage, AdminVisitsPage, AdminSuggestionsPage, AdminSiteSettingsPage,
+} from '@/pages/admin/SiteAdminPages'
 
 const queryClient = new QueryClient()
 
@@ -97,6 +109,21 @@ export default function App() {
                 <Route path="/orders/:id" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
                 <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
                 <Route path="/checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
+                <Route path="/shop" element={<ShopPage />} />
+                <Route path="/shop/p/:id" element={<ProductRedirectPage />} />
+                <Route path="/shop/:slug" element={<ShopProductPage />} />
+                <Route path="/click-and-collect" element={<ClickCollectPage />} />
+                <Route path="/collect/:orderId" element={<RequireAuth><CollectTrackerPage /></RequireAuth>} />
+                <Route path="/visit" element={<VisitPage />} />
+                <Route path="/visits/:orderId" element={<RequireAuth><VisitTrackerPage /></RequireAuth>} />
+                <Route path="/story" element={<StoryPage />} />
+                <Route path="/size-guide" element={<SizeGuidePage />} />
+                <Route path="/stores" element={<StoresPage />} />
+                <Route path="/near/:area" element={<NearPage />} />
+                <Route path="/ways-to-earn" element={<WaysToEarnPage />} />
+                <Route path="/suggest" element={<SuggestPage />} />
+                <Route path="/my" element={<RequireAuth><MyHubPage /></RequireAuth>} />
+                <Route path="/my/family-sizes" element={<RequireAuth><FamilySizesPage /></RequireAuth>} />
                 <Route path="*" element={<HomePage />} />
               </Route>
 
@@ -135,6 +162,12 @@ export default function App() {
                 </Route>
                 <Route path="analytics" element={<RequireAdmin><AdminAnalyticsPage /></RequireAdmin>} />
                 <Route path="logs" element={<RequireAdmin><AdminLogsPage /></RequireAdmin>} />
+                <Route path="shop-details" element={<RequireAdmin><AdminShopDetailsPage /></RequireAdmin>} />
+                <Route path="pickup" element={<RequireAdmin><AdminPickupPage /></RequireAdmin>} />
+                <Route path="stock-count" element={<RequireAdmin><AdminStockCountPage /></RequireAdmin>} />
+                <Route path="visits" element={<RequireAdmin><AdminVisitsPage /></RequireAdmin>} />
+                <Route path="suggestions" element={<RequireAdmin><AdminSuggestionsPage /></RequireAdmin>} />
+                <Route path="site-settings" element={<RequireAdmin><AdminSiteSettingsPage /></RequireAdmin>} />
               </Route>
             </Routes>
           </BrowserRouter>

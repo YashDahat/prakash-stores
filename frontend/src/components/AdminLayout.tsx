@@ -3,7 +3,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Image, Package, CalendarDays, Sparkles, ShoppingCart, Workflow, Plug, Store, Star,
-  MessageSquare, LifeBuoy, Users, ScrollText, BadgePercent, BarChart3, type LucideIcon,
+  MessageSquare, LifeBuoy, Users, ScrollText, BadgePercent, BarChart3, Tags, Clock, ClipboardList, CalendarCheck, Lightbulb, Settings2, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,12 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 const NAV: { to: string; label: string; icon: LucideIcon; testId: string }[] = [
   { to: '/admin/media', label: 'Media library', icon: Image, testId: 'admin-nav-media' },
   { to: '/admin/products', label: 'Products', icon: Package, testId: 'admin-nav-products' },
+  { to: '/admin/shop-details', label: 'Shop details', icon: Tags, testId: 'admin-nav-shop-details' },
+  { to: '/admin/stock-count', label: 'Stock count', icon: ClipboardList, testId: 'admin-nav-stock-count' },
+  { to: '/admin/pickup', label: 'Pickup windows', icon: Clock, testId: 'admin-nav-pickup' },
+  { to: '/admin/visits', label: 'Visits', icon: CalendarCheck, testId: 'admin-nav-visits' },
+  { to: '/admin/suggestions', label: 'Suggestions', icon: Lightbulb, testId: 'admin-nav-suggestions' },
+  { to: '/admin/site-settings', label: 'Site settings', icon: Settings2, testId: 'admin-nav-site-settings' },
   { to: '/admin/events', label: 'Events', icon: CalendarDays, testId: 'admin-nav-events' },
   { to: '/admin/recommendations', label: 'Recommendations', icon: Sparkles, testId: 'admin-nav-recommendations' },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingCart, testId: 'admin-nav-orders' },
