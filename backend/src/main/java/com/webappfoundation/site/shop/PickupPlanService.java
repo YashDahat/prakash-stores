@@ -43,12 +43,10 @@ public class PickupPlanService {
         this.workflowService = workflowService;
     }
 
-    /** Owner read; 404 when no plan has been saved yet. */
+    /** Owner read; returns null when no plan has been saved yet (ownership/workflow checks still apply). */
     public ShopDtos.PickupPlanDto get(Integer userId, Long orderId) {
         Order order = ownedClickCollectOrder(userId, orderId);
-        PickupPlan plan = planRepository.findByOrderId(orderId)
-                .orElseThrow(() -> SiteGuards.notFound("No pickup plan yet for this order"));
-        return toDto(plan, editable(order));
+        return planRepository.findByOrderId(orderId).map(plan -> toDto(plan, editable(order))).orElse(null);
     }
 
     @Transactional

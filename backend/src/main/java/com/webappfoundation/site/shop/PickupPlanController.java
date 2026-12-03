@@ -1,6 +1,8 @@
 package com.webappfoundation.site.shop;
 
 import com.webappfoundation.security.CurrentUser;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -19,9 +21,14 @@ public class PickupPlanController {
         this.service = service;
     }
 
+    /** 200 with the plan, or 200 with a JSON {@code null} body when the owner hasn't saved one yet. */
     @GetMapping("/{orderId}")
-    public ShopDtos.PickupPlanDto get(@CurrentUser Integer userId, @PathVariable Long orderId) {
-        return service.get(userId, orderId);
+    public ResponseEntity<Object> get(@CurrentUser Integer userId, @PathVariable Long orderId) {
+        ShopDtos.PickupPlanDto plan = service.get(userId, orderId);
+        if (plan == null) {
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body("null");
+        }
+        return ResponseEntity.ok(plan);
     }
 
     @PutMapping("/{orderId}")
