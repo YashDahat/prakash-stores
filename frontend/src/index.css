@@ -1,0 +1,227 @@
+/* design: concept=sashiko-x-kantha; palette=unbleached-cotton+night-indigo+saffron-thread+madder; display=Yatra One; body=Mukta; hero=split-folded-cloth-stack; signature-motion=running-stitch-draw */
+@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Layout tokens (one system for every screen, 6" phone → 50" TV) ──
+       Change these, not per-page max-w/px classes. */
+    --page-gutter: clamp(1rem, 4vw, 4rem);      /* left/right breathing room */
+    --page-max: 105rem;                         /* widest content line (1680px at 16px) */
+    --page-narrow: 64rem;                       /* task flows: cart, checkout, orders, account */
+    --page-text: 46rem;                         /* long reading: terms, policies */
+    --page-form: 28rem;                         /* single small form: login, signup, reset */
+    --page-y: clamp(1.5rem, 4vw, 3.5rem);       /* top/bottom padding of a page */
+    --section-y: clamp(2.5rem, 7vw, 6rem);      /* space between big home-page sections */
+
+    /* Sashiko × Kantha — unbleached cotton, night indigo, saffron thread, madder stamp */
+    --background: 40 45% 94%;          /* #F6F1E7 */
+    --foreground: 222 22% 15%;         /* #1F2430 */
+    --card: 43 100% 99%;               /* #FFFDF8 */
+    --card-foreground: 222 22% 15%;
+    --popover: 43 100% 99%;
+    --popover-foreground: 222 22% 15%;
+    --primary: 217 61% 27%;            /* #1A3A6D indigo */
+    --primary-foreground: 40 45% 94%;
+    --secondary: 217 32% 90%;
+    --secondary-foreground: 216 65% 17%;
+    --muted: 40 28% 89%;
+    --muted-foreground: 222 10% 38%;   /* ≥5.2:1 on base */
+    --accent: 36 70% 89%;
+    --accent-foreground: 222 22% 15%;
+    --destructive: 12 65% 38%;         /* madder */
+    --destructive-foreground: 40 45% 96%;
+    --border: 38 22% 80%;
+    --input: 38 18% 70%;
+    --ring: 217 61% 27%;
+    --radius: 0.125rem;
+
+    --saffron: 32 100% 45%;            /* fills only, dark text on it */
+    --saffron-text: 29 100% 32%;       /* saffron as text on light grounds */
+    --madder: 12 65% 38%;
+    --deep: 216 65% 17%;               /* night-indigo bands */
+    --on-deep: 40 45% 94%;
+    --on-deep-muted: 219 31% 79%;
+    --saffron-on-deep: 33 89% 60%;
+    --stitch: 32 100% 45%;
+  }
+  .dark {
+    --background: 220 46% 10%;
+    --foreground: 40 39% 92%;
+    --card: 222 45% 16%;
+    --card-foreground: 40 39% 92%;
+    --popover: 222 45% 16%;
+    --popover-foreground: 40 39% 92%;
+    --primary: 218 66% 74%;
+    --primary-foreground: 220 46% 10%;
+    --secondary: 222 35% 22%;
+    --secondary-foreground: 40 39% 92%;
+    --muted: 222 35% 19%;
+    --muted-foreground: 219 31% 79%;
+    --accent: 222 35% 24%;
+    --accent-foreground: 40 39% 92%;
+    --destructive: 14 70% 66%;
+    --destructive-foreground: 220 46% 10%;
+    --border: 222 28% 27%;
+    --input: 222 28% 34%;
+    --ring: 218 66% 74%;
+
+    --saffron: 33 89% 60%;
+    --saffron-text: 33 89% 60%;
+    --madder: 14 70% 66%;
+    --deep: 222 55% 7%;
+    --on-deep: 40 39% 92%;
+    --on-deep-muted: 219 31% 79%;
+    --saffron-on-deep: 33 89% 60%;
+    --stitch: 33 89% 60%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground; margin: 0;
+    font-family: 'Mukta', system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  :focus-visible { outline: 3px solid hsl(var(--saffron)); outline-offset: 2px; }
+}
+
+/* Large screens and TVs: scale the whole rem-based UI up gently so a 50" screen reads like a
+   laptop at distance (16px up to 1600px wide, then up to 20px). Phones stay at 16px. */
+@layer base {
+  @media (min-width: 1600px) {
+    html { font-size: clamp(16px, calc(0.25vw + 12px), 20px); }
+  }
+}
+
+/* Shared page frame. Header, footer and every page use the same gutters and max width so edges
+   line up on every screen. Use these instead of ad-hoc `mx-auto max-w-* px-4 py-*`. */
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  .page { @apply site-container; padding-block: var(--page-y); }
+  .page--narrow { max-width: calc(var(--page-narrow) + 2 * var(--page-gutter)); }
+  .page--text { max-width: calc(var(--page-text) + 2 * var(--page-gutter)); }
+  .page--form { max-width: calc(var(--page-form) + 2 * var(--page-gutter)); }
+  .section { padding-block: var(--section-y); }
+}
+
+/* ── Sashiko × Kantha components ── */
+@layer components {
+  .font-display { font-family: 'Yatra One', 'Mukta', serif; font-weight: 400; letter-spacing: 0.005em; }
+  .t-display { @apply font-display; font-size: clamp(2.5rem, 5vw + 1rem, 6.25rem); line-height: 1.05; }
+  .t-h1 { @apply font-display; font-size: clamp(2.1rem, 3.5vw + 1rem, 4rem); line-height: 1.1; }
+  .t-h2 { @apply font-display; font-size: clamp(1.75rem, 2vw + 1rem, 2.75rem); line-height: 1.15; }
+  .t-h3 { font-size: 1.375rem; line-height: 1.3; font-weight: 700; }
+  .t-label { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .text-saffron { color: hsl(var(--saffron-text)); }
+  .text-madder { color: hsl(var(--madder)); }
+
+  .band-deep { background: hsl(var(--deep)); color: hsl(var(--on-deep)); }
+  .band-deep .muted { color: hsl(var(--on-deep-muted)); }
+  .band-deep .text-saffron { color: hsl(var(--saffron-on-deep)); }
+  .band-surface { background: hsl(var(--card)); }
+  .band-cotton { background: hsl(var(--background)); }
+
+  /* kantha running-stitch seam: dashes of saffron thread */
+  .seam-bottom {
+    background-image: repeating-linear-gradient(90deg, hsl(var(--stitch)) 0 10px, transparent 10px 18px);
+    background-size: 100% 2px; background-repeat: no-repeat; background-position: bottom;
+  }
+  .seam-top {
+    background-image: repeating-linear-gradient(90deg, hsl(var(--stitch)) 0 10px, transparent 10px 18px);
+    background-size: 100% 2px; background-repeat: no-repeat; background-position: top;
+  }
+  .stitch-box { border: 2px dashed hsl(var(--stitch) / 0.75); }
+
+  /* shell theming hooks (header brand in brush type; night-indigo footer) */
+  .site-header { box-shadow: none; }
+  .site-header > div > a:first-child span { font-family: 'Yatra One', 'Mukta', serif; font-weight: 400; font-size: 1.5rem; }
+  .footer-deep-text { color: hsl(var(--on-deep-muted)); }
+  .footer-deep .text-foreground { color: hsl(var(--on-deep)); }
+  .footer-deep a { color: hsl(var(--on-deep)); }
+  .footer-deep h3, .footer-deep h4 { color: hsl(var(--on-deep)); }
+  .footer-deep { border-top-color: transparent; }
+
+  .btn-saffron {
+    background: hsl(var(--saffron)); color: hsl(222 22% 15%);
+    @apply inline-flex items-center justify-center gap-2 font-semibold transition-transform;
+    min-height: 2.75rem; padding: 0.625rem 1.5rem; border-radius: 2px;
+  }
+  .btn-saffron:hover { filter: brightness(1.05); }
+  .btn-saffron:active { transform: translateY(1px); }
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 font-semibold;
+    min-height: 2.75rem; padding: 0.625rem 1.5rem; border-radius: 2px; border: 2px solid currentColor;
+  }
+  .btn-line:hover { background: hsl(var(--foreground) / 0.06); }
+  .band-deep .btn-line:hover { background: hsl(var(--on-deep) / 0.1); }
+
+  /* folded cloth band: a flat panel with a folded corner and a stitch line */
+  .fold {
+    position: relative; overflow: hidden; border-radius: 2px;
+    clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 0 100%);
+  }
+  .fold::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 1.75rem; height: 1.75rem;
+    background: linear-gradient(225deg, transparent 50%, hsl(0 0% 100% / 0.28) 50%);
+  }
+  .fold::before {
+    content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; height: 2px;
+    background-image: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 14px); opacity: 0.55;
+  }
+
+  /* sashiko texture used as the honest product placeholder */
+  .sashiko {
+    background-color: hsl(var(--primary));
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 22px, hsl(0 0% 100% / 0.22) 22px 23px),
+      repeating-linear-gradient(90deg, transparent 0 22px, hsl(0 0% 100% / 0.22) 22px 23px),
+      repeating-linear-gradient(45deg, transparent 0 31px, hsl(var(--saffron) / 0.35) 31px 32px);
+  }
+  .dark .sashiko { background-color: hsl(217 61% 27%); }
+
+  /* hanko-like square stamp */
+  .stamp {
+    display: inline-grid; place-items: center; border: 2px solid hsl(var(--madder)); color: hsl(var(--madder));
+    border-radius: 3px; padding: 0.15rem 0.45rem; font-weight: 700; font-size: 0.8125rem; line-height: 1.2;
+    transform: rotate(-4deg);
+  }
+
+  .size-tag {
+    @apply inline-flex items-center justify-center font-semibold;
+    min-height: 2.75rem; min-width: 2.75rem; padding: 0.25rem 0.9rem; border-radius: 999px;
+    border: 1.5px solid hsl(var(--input)); background: hsl(var(--card));
+  }
+  .size-tag[aria-pressed='true'], .size-tag[aria-checked='true'] {
+    background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary));
+  }
+  .size-tag:disabled { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+}
+
+/* ── Motion: quiet, book-like. Content is visible without JS; JS only adds the .is-in reveal. ── */
+@layer utilities {
+  .js-reveal .reveal { opacity: 0; transform: translateY(8px); transition: opacity 420ms ease-out, transform 420ms ease-out; }
+  .js-reveal .reveal.is-in { opacity: 1; transform: none; }
+  .js-reveal .stitch-draw { transform: scaleX(0); transform-origin: left; transition: transform 600ms ease-out; }
+  .js-reveal .stitch-draw.is-in { transform: scaleX(1); }
+  .stamp-press { animation: stamp-press 250ms ease-out both; }
+  @keyframes stamp-press { from { opacity: 0; transform: scale(1.12) rotate(-4deg); } to { opacity: 1; transform: scale(1) rotate(-4deg); } }
+  .thread-fill { transform-origin: top; transition: transform 500ms ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .js-reveal .reveal, .js-reveal .reveal.is-in { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .js-reveal .stitch-draw { transform: none !important; transition: none !important; }
+    .stamp-press { animation: none !important; }
+    .thread-fill { transition: none !important; }
+    * { scroll-behavior: auto !important; }
+  }
+}
