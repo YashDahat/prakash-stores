@@ -28,14 +28,13 @@ public class SizeChartService {
     };
 
     private final SizeChartRepository repository;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final SpreadsheetParser spreadsheetParser;
     private final AuditService auditService;
 
-    public SizeChartService(SizeChartRepository repository, ObjectMapper objectMapper,
+    public SizeChartService(SizeChartRepository repository,
                             SpreadsheetParser spreadsheetParser, AuditService auditService) {
         this.repository = repository;
-        this.objectMapper = objectMapper;
         this.spreadsheetParser = spreadsheetParser;
         this.auditService = auditService;
     }
