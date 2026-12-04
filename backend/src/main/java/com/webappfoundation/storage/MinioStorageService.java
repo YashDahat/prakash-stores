@@ -49,6 +49,14 @@ public class MinioStorageService implements StorageService {
             // lazily once storage is reachable.
             log.warn("[storage] Object storage unreachable at startup ({}) — deferring bucket check to first use",
                     e.getMessage());
+        } catch (S3Exception e) {
+            // S3 rejected the bucket check (e.g. 403 from placeholder/invalid keys, access denied).
+            // Do NOT fail bean init either — leave bucketReady false so store() retries lazily and a
+            // misconfiguration surfaces as a real upload error. Log only status + AWS error code
+            // (never credentials).
+            String errorCode = e.awsErrorDetails() != null ? e.awsErrorDetails().errorCode() : null;
+            log.warn("[storage] S3 rejected bucket check at startup (status {}, code {}) — deferring bucket check to first use",
+                    e.statusCode(), errorCode);
         }
     }
 
